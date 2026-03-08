@@ -1,7 +1,7 @@
 "use client";
 
 import { Center, OrbitControls, Stage } from "@react-three/drei";
-import { Canvas, useFrame, useLoader } from "@react-three/fiber";
+import { Canvas, useLoader } from "@react-three/fiber";
 import React, { useRef } from "react";
 import * as THREE from "three";
 import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
@@ -13,13 +13,6 @@ interface STLModelProps {
 const STLModel = ({ url }: STLModelProps) => {
   const geometry = useLoader(STLLoader, url);
   const meshRef = useRef<THREE.Mesh>(null);
-
-  // Auto-rotate effect
-  useFrame((state) => {
-    if (meshRef.current) {
-      meshRef.current.rotation.y += 0.005;
-    }
-  });
 
   return (
     <Center top>

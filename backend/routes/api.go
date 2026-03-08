@@ -23,6 +23,14 @@ func SetupRouter() *gin.Engine {
 	// 2. CSRF PROTECTION
 	r.Use(middleware.CSRFMiddleware())
 
+	// Root route to prevent "Cannot GET /"
+	r.GET("/", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{
+			"message": "AIoT Chain API is running",
+			"docs":    "Go to /api for endpoints",
+		})
+	})
+
 	// --- SERVE STATIC FILES ---
 	r.Static("/uploads", "./uploads")
 

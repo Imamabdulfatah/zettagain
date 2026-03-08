@@ -16,6 +16,20 @@ export const metadata: Metadata = {
     siteName: "AIoT Chain",
     locale: "id_ID",
     type: "website",
+    images: [
+      {
+        url: "/icon.svg", // Ganti dengan URL gambar banner yang sesuai (min 1200x630)
+        width: 1200,
+        height: 630,
+        alt: "AIoT Chain Banner",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AIoT Chain - Ecosystem Inovasi AI & IoT",
+    description: "Platform kolaborasi untuk pengembang AI dan IoT.",
+    images: ["/icon.svg"], // Ganti dengan URL gambar banner yang sesuai
   },
   appleWebApp: {
     capable: true,
