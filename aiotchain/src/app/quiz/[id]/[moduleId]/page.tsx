@@ -98,8 +98,11 @@ export default function ModulePlayPage() {
         const moduleData = await fetchAPI<Module>(`/quizzes/${moduleId}`);
         setModule(moduleData);
         if (moduleData.type === 'quiz' && moduleData.questions) {
-          setQuestions(moduleData.questions);
-          setUserAnswers(new Array(moduleData.questions.length).fill(""));
+          // Shuffle and select 5 questions
+          const shuffled = [...moduleData.questions].sort(() => Math.random() - 0.5);
+          const selectedQuestions = shuffled.slice(0, 5);
+          setQuestions(selectedQuestions);
+          setUserAnswers(new Array(selectedQuestions.length).fill(""));
         }
       } catch (err) {
         console.error("Error loading module:", err);

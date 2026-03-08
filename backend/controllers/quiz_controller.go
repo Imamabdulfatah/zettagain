@@ -183,10 +183,29 @@ func CreateQuiz(c *gin.Context) {
 // DeleteQuiz - Menghapus kuis berdasarkan ID
 func DeleteQuiz(c *gin.Context) {
 	id := c.Param("id")
-	if err := config.DB.Delete(&models.Quiz{}, id).Error; err != nil {
+
+	tx := config.DB.Begin()
+	// Delete user progress first to avoid FK constraint error
+	if err := tx.Where("quiz_id = ?", id).Delete(&models.UserProgress{}).Error; err != nil {
+		tx.Rollback()
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus progres user terkait"})
+		return
+	}
+
+	// Questions are usually CASCADE but let's be safe
+	if err := tx.Where("quiz_id = ?", id).Delete(&models.Question{}).Error; err != nil {
+		tx.Rollback()
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus pertanyaan terkait"})
+		return
+	}
+
+	if err := tx.Delete(&models.Quiz{}, id).Error; err != nil {
+		tx.Rollback()
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus kuis"})
 		return
 	}
+
+	tx.Commit()
 	c.JSON(http.StatusOK, gin.H{"message": "Kuis berhasil dihapus"})
 }
 
@@ -253,10 +272,57 @@ func UpdateLearningPath(c *gin.Context) {
 
 func DeleteLearningPath(c *gin.Context) {
 	id := c.Param("id")
-	if err := config.DB.Delete(&models.LearningPath{}, id).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus learning path"})
+
+	tx := config.DB.Begin()
+
+	// 1. Find all chapters in this path
+	var chapterIDs []uint
+	tx.Model(&models.Chapter{}).Where("learning_path_id = ?", id).Pluck("id", &chapterIDs)
+
+	// 2. Find all quiz IDs in those chapters
+	var quizIDs []uint
+	if len(chapterIDs) > 0 {
+		tx.Model(&models.Quiz{}).Where("chapter_id IN ?", chapterIDs).Pluck("id", &quizIDs)
+	}
+
+	// 3. Delete progress for those quizzes
+	if len(quizIDs) > 0 {
+		if err := tx.Where("quiz_id IN ?", quizIDs).Delete(&models.UserProgress{}).Error; err != nil {
+			tx.Rollback()
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus progres user alur belajar"})
+			return
+		}
+		// Delete questions
+		if err := tx.Where("quiz_id IN ?", quizIDs).Delete(&models.Question{}).Error; err != nil {
+			tx.Rollback()
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus pertanyaan alur belajar"})
+			return
+		}
+		// Delete quizzes
+		if err := tx.Where("id IN ?", quizIDs).Delete(&models.Quiz{}).Error; err != nil {
+			tx.Rollback()
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus kuis alur belajar"})
+			return
+		}
+	}
+
+	// 4. Delete chapters
+	if len(chapterIDs) > 0 {
+		if err := tx.Where("id IN ?", chapterIDs).Delete(&models.Chapter{}).Error; err != nil {
+			tx.Rollback()
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus bab alur belajar"})
+			return
+		}
+	}
+
+	// 5. Delete path
+	if err := tx.Delete(&models.LearningPath{}, id).Error; err != nil {
+		tx.Rollback()
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus alur belajar"})
 		return
 	}
+
+	tx.Commit()
 	c.JSON(http.StatusOK, gin.H{"message": "Learning path berhasil dihapus"})
 }
 
@@ -295,10 +361,40 @@ func UpdateChapter(c *gin.Context) {
 
 func DeleteChapter(c *gin.Context) {
 	id := c.Param("id")
-	if err := config.DB.Delete(&models.Chapter{}, id).Error; err != nil {
+
+	tx := config.DB.Begin()
+
+	// 1. Find all quiz IDs in this chapter
+	var quizIDs []uint
+	tx.Model(&models.Quiz{}).Where("chapter_id = ?", id).Pluck("id", &quizIDs)
+
+	// 2. Delete progress and questions for those quizzes
+	if len(quizIDs) > 0 {
+		if err := tx.Where("quiz_id IN ?", quizIDs).Delete(&models.UserProgress{}).Error; err != nil {
+			tx.Rollback()
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus progres user bab"})
+			return
+		}
+		if err := tx.Where("quiz_id IN ?", quizIDs).Delete(&models.Question{}).Error; err != nil {
+			tx.Rollback()
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus pertanyaan bab"})
+			return
+		}
+		if err := tx.Where("id IN ?", quizIDs).Delete(&models.Quiz{}).Error; err != nil {
+			tx.Rollback()
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus kuis bab"})
+			return
+		}
+	}
+
+	// 3. Delete chapter
+	if err := tx.Delete(&models.Chapter{}, id).Error; err != nil {
+		tx.Rollback()
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus bab"})
 		return
 	}
+
+	tx.Commit()
 	c.JSON(http.StatusOK, gin.H{"message": "Bab berhasil dihapus"})
 }
 

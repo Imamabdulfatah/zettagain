@@ -74,6 +74,9 @@ export default function EditLessonPage() {
     setIsSubmitting(true);
     setError(null);
     try {
+      if (lesson.type === "quiz" && lesson.questions.length !== 8) {
+        throw new Error("Kuis wajib memiliki tepat 8 soal.");
+      }
       await fetchAPI(`/admin/quizzes/${lesson.id}`, {
         method: "PUT",
         body: JSON.stringify(lesson),

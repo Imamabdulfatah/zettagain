@@ -63,6 +63,10 @@ export default function NewLessonPage() {
         pdfUrl: type === "material" ? pdfUrl : ""
       };
 
+      if (type === "quiz" && questions.length !== 8) {
+        throw new Error("Kuis wajib memiliki tepat 8 soal.");
+      }
+
       await fetchAPI("/admin/quizzes", {
         method: "POST",
         body: JSON.stringify(payload),

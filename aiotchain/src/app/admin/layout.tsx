@@ -3,7 +3,7 @@
 import { getUserRole, isLoggedIn, logout } from "@/lib/auth";
 import { ChevronLeft, Menu } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { notFound, usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -19,7 +19,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       
       if (!loggedIn || (role !== "admin" && role !== "super_admin")) {
         setIsAuthorized(false);
-        router.push("/");
       } else {
         setIsAuthorized(true);
       }
@@ -63,7 +62,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   if (isAuthorized === false) {
-    return null;
+    return notFound();
   }
 
   return (
