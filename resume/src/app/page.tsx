@@ -4,83 +4,101 @@ import Navbar from "@/components/Navbar";
 import ResumeEditor from "@/components/ResumeEditor";
 import { fetchAPI } from "@/lib/api";
 import { getUserRole, isLoggedIn } from "@/lib/auth";
-import { Award, Briefcase, Code, Cpu, Download, Edit2, ExternalLink, Github, Globe, Linkedin, Mail, Rocket, Star, Twitter } from "lucide-react";
+import { Award, Briefcase, Code, Cpu, Download, Edit2, ExternalLink, Github, Linkedin, Mail, Rocket, ShieldCheck, Star, Twitter } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
 const DEFAULT_DATA = {
   hero: {
-    name: "John Doe",
-    role: "Expert Fullstack Engineer",
-    intro: "Crafting premium digital experiences where Artificial Intelligence meets the precision of IoT.",
+    name: "Imam Abdul Fatah",
+    role: "Autonomous Systems & AI Engineer",
+    intro: "Fresh Computer Systems graduate based in Depok, Indonesia. Passionate about autonomous drone technology and AI building.",
     socials: {
-      twitter: "#",
-      github: "#",
-      linkedin: "#",
-      mail: "mailto:hello@example.com"
+      twitter: "https://resume.aiotchain.id/",
+      github: "https://github.com/Imamabdulfatah",
+      linkedin: "https://www.linkedin.com/in/imam-abdul-fatah/",
+      mail: "mailto:imam.fatah.13@gmail.com"
     }
   },
   stats: [
-    {"label": "Experience", "value": "5+ Years", "type": "experience"},
-    {"label": "Projects Completed", "value": "40+", "type": "projects"},
-    {"label": "Clients Globally", "value": "12", "type": "clients"},
-    {"label": "Technologies", "value": "24+", "type": "tech"}
+    {"label": "Experience", "value": "6+ Roles", "type": "experience"},
+    {"label": "Projects Completed", "value": "35+", "type": "projects"},
+    {"label": "Performance Improve", "value": "70%", "type": "clients"},
+    {"label": "Technologies", "value": "20+", "type": "tech"}
   ],
   experience: [
     {
-      company: "TechInno Solutions",
-      role: "Senior Fullstack Developer",
+      company: "Scale AI",
+      role: "Data Engineer & AI Builder",
+      period: "Jan 2026 - Present",
+      description: "Creating high quality datasets for LLM and developing vision language models optimized for minicomputers.",
+      tags: ["LLM", "VLM", "Data Engineering"]
+    },
+    {
+      company: "Outlier AI",
+      role: "Machine Learning Engineer",
+      period: "Feb 2025 - Dec 2025",
+      description: "Testing and validating generative models for the Indonesian language. Structured language and instruction datasets for generative models.",
+      tags: ["Generative AI", "NLP", "Dataset Structuring"]
+    },
+    {
+      company: "Aerotron Industries",
+      role: "Drone Engineer",
       period: "2023 - Present",
-      description: "Leading the development of AI-driven IoT dashboard modules. Optimized data processing pipelines resulting in 40% faster real-time updates.",
-      tags: ["Next.js", "Go", "MQTT"]
+      description: "Maintaining and replacing UAV platform components. Implementing aviation safety/security procedures and applying technical documentation/SOPs for mission-critical drone systems.",
+      tags: ["UAV", "Aviation Safety", "SOP", "Maintenance"]
     },
     {
-      company: "Digital Horizon Digital",
-      role: "Frontend Specialist",
-      period: "2021 - 2023",
-      description: "Refactored legacy React applications into high-performance Next.js ecosystems. Mentored 5 junior developers in modern CSS methodologies.",
-      tags: ["React", "Typescript", "Tailwind"]
+      company: "Lab UG ROBOT",
+      role: "IoT & Machine Learning",
+      period: "Jan 2024 - Present",
+      description: "Developed advanced automation systems achieving a 15% increase in operational efficiency. Built chili harvest autonomous robots, ROPI Robot MRT, JetRacer Autonomous Driving, and designed hardware for UAV platforms.",
+      tags: ["Robotics", "IoT", "UAV", "Automation"]
     },
     {
-      company: "SmartSystems Lab",
-      role: "Backend Engineer Intern",
-      period: "2020 - 2021",
-      description: "Contributed to the development of microservices for smart city infrastructure. Improved API response times by implementation of Redis caching.",
-      tags: ["Node.js", "Redis", "Docker"]
+      company: "Sari Teknologi",
+      role: "Robotics Internship",
+      period: "Jun 2022 - Aug 2022",
+      description: "Designed and optimized robotic control systems, achieving a 70% performance improvement. Coordinated testing and validation for ROPI Robots MRT Jakarta and JetRacer autonomous driving.",
+      tags: ["Robotics", "Control Systems", "Optimization"]
+    },
+    {
+      company: "Garuda Maintenance Facility (GMF)",
+      role: "Aircraft Maintenance Technician",
+      period: "Jan 2020 - April 2020",
+      description: "Maintained and replaced components for Boeing and Airbus aircraft. Conducted pre-operation inspections and testing.",
+      tags: ["Aerospace", "Maintenance", "Testing"]
     }
   ],
   organizations: [
     {
-      name: "Indonesian IoT Community",
-      role: "Lead Technical Contributor",
-      period: "2022 - Present",
-      description: "Sharing insights on edge computing and organizing monthly webinars for 500+ members."
-    },
-    {
-      name: "Open Source Collective",
-      role: "Regional Ambassador",
-      period: "2021 - 2023",
-      description: "Promoting open source adoption and managing local hackathons for student developers."
+      name: "Gunadarma University",
+      role: "Bachelor of Computer Student",
+      period: "2021 - 2025",
+      description: "Active in IoT design, networking, Mobile computing, Machine Learning and electrical design."
     }
   ],
   skills: [
-    {"name": "React / Next.js", "level": 95, "category": "frontend"},
-    {"name": "TypeScript", "level": 90, "category": "frontend"},
-    {"name": "Node.js / Express", "level": 85, "category": "backend"},
-    {"name": "Go (Golang)", "level": 80, "category": "backend"},
-    {"name": "Tailwind CSS", "level": 98, "category": "design"},
-    {"name": "PostgreSQL / MongoDB", "level": 82, "category": "backend"},
-    {"name": "Docker / Kubernetes", "level": 75, "category": "devops"},
-    {"name": "UI/UX Design (Figma)", "level": 85, "category": "design"}
+    {"name": "Computer Vision", "level": 90, "category": "ai"},
+    {"name": "AI Agent Builder", "level": 85, "category": "ai"},
+    {"name": "Aviation Safety & SOP", "level": 90, "category": "hardware"},
+    {"name": "Electrical Design", "level": 85, "category": "hardware"},
+    {"name": "Mechanical Design", "level": 80, "category": "hardware"},
+    {"name": "Embedded Systems", "level": 85, "category": "hardware"}
   ],
   certificates: [
-    {"title": "Solutions Architect Associate", "issuer": "Amazon Web Services (AWS)", "date": "2023", "type": "aws"},
-    {"title": "Google Cloud Professional Engineer", "issuer": "Google Cloud", "date": "2022", "type": "gcp"},
-    {"title": "Certified Ethical Hacker (CEH)", "issuer": "EC-Council", "date": "2022", "type": "security"}
+    {"title": "Best Graduate - Machine Learning", "issuer": "Digital Talent Scholarship (Kemenkominfo)", "date": "2024", "type": "default"},
+    {"title": "Project Management", "issuer": "Google", "date": "2024", "type": "default"},
+    {"title": "Machine Learning", "issuer": "Dicoding", "date": "2023", "type": "default"},
+    {"title": "Embedded System K6", "issuer": "BNSP", "date": "2023", "type": "default"}
   ],
   projects: [
-    {"title": "AIOT Chain Ecosystem", "category": "Core Development", "icon": "🌐"},
-    {"title": "Smart City MQTT Grid", "category": "IoT Solution", "icon": "🏙️"}
+    {"title": "YOLOv11 Depth Detection", "category": "AI & CV", "icon": "📷"},
+    {"title": "Autonomous Chilli Harvest", "category": "Robotics", "icon": "🌶️"},
+    {"title": "Industrial Arm Control", "category": "Automation", "icon": "🦾"},
+    {"title": "GenAI Health Chatbot", "category": "AI & NLP", "icon": "🩺"},
+    {"title": "Toddler Nutrition Vision", "category": "AI Health", "icon": "👶"},
+    {"title": "MQTT Weather Station", "category": "IoT", "icon": "🌡️"}
   ]
 };
 
@@ -133,17 +151,16 @@ export default function CVPage() {
   if (!mounted) return null;
 
   const skillIcons: any = {
-    "frontend": <Code className="w-5 h-5" />,
-    "backend": <Globe className="w-5 h-5" />,
-    "design": <Star className="w-5 h-5" />,
-    "devops": <Rocket className="w-5 h-5" />,
+    "ai": <Cpu className="w-5 h-5" />,
+    "hardware": <ShieldCheck className="w-5 h-5" />,
+    "software": <Code className="w-5 h-5" />,
     "default": <Cpu className="w-5 h-5" />
   };
 
   const statIcons: any = {
     "experience": <Briefcase className="w-5 h-5 text-blue-600"/>,
     "projects": <Star className="w-5 h-5 text-amber-500"/>,
-    "clients": <Globe className="w-5 h-5 text-emerald-500"/>,
+    "clients": <Rocket className="w-5 h-5 text-emerald-500"/>,
     "tech": <Cpu className="w-5 h-5 text-purple-600"/>
   };
 
@@ -280,7 +297,7 @@ export default function CVPage() {
         <section className="mb-32">
             <div className="flex items-center gap-6 mb-16 font-sans">
                 <div className="w-1.5 h-10 bg-blue-600 rounded-full"></div>
-                <h2 className="text-4xl font-black text-foreground tracking-tight">Pengalaman Organisasi</h2>
+                <h2 className="text-4xl font-black text-foreground tracking-tight">Pendidikan</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 font-sans">
@@ -309,7 +326,7 @@ export default function CVPage() {
                     <h2 className="text-4xl font-black text-foreground tracking-tight">Technical Arsenal</h2>
                 </div>
                 <div className="flex gap-2 font-sans font-bold">
-                    {["all", "frontend", "backend", "design"].map(cat => (
+                    {["all", "ai", "hardware", "software"].map(cat => (
                         <button 
                             key={cat}
                             onClick={() => setActiveSegment(cat)}
