@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS users (
     deleted_at TIMESTAMP NULL,
     
     -- Ensure only valid roles are allowed
-    CONSTRAINT check_role CHECK (role IN ('user', 'admin'))
+    CONSTRAINT check_role CHECK (role IN ('user', 'admin', 'super_admin'))
 );
 
 -- Create Indexes for Performance
@@ -48,7 +48,7 @@ BEGIN
         SELECT 1 FROM information_schema.constraint_column_usage 
         WHERE constraint_name = 'check_role'
     ) THEN
-        ALTER TABLE users ADD CONSTRAINT check_role CHECK (role IN ('user', 'admin'));
+        ALTER TABLE users ADD CONSTRAINT check_role CHECK (role IN ('user', 'admin', 'super_admin'));
     END IF;
 END $$;
 
@@ -99,23 +99,33 @@ CREATE TABLE IF NOT EXISTS posts (
     content TEXT,
     image_url TEXT,
     category VARCHAR(100),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    views INT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP NULL
 );
+
+CREATE TABLE IF NOT EXISTS categories (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) UNIQUE NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS contacts (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    subject VARCHAR(255),
+    message TEXT NOT NULL,
+    status VARCHAR(50) DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP NULL
+);
+
+-- ============================================
+-- Other Tables will be handled by AutoMigrate
+-- but let's ensure core ones are here
+-- ============================================
 
 CREATE INDEX IF NOT EXISTS idx_posts_slug ON posts(slug);
 CREATE INDEX IF NOT EXISTS idx_posts_category ON posts(category);
-
--- ============================================
--- Assets Table Definition
--- ============================================
-CREATE TABLE IF NOT EXISTS assets (
-    id SERIAL PRIMARY KEY,
-    user_id INT,
-    title VARCHAR(255) NOT NULL,
-    description TEXT,
-    file_url TEXT NOT NULL,
-    thumbnail TEXT,
-    download_count INT DEFAULT 0,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);

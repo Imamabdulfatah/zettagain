@@ -1,21 +1,28 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { Menu, X, LogOut, LayoutDashboard } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { isLoggedIn, logout } from "@/lib/auth";
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [auth, setAuth] = useState(false);
 
   useEffect(() => {
     setMounted(true);
+    setAuth(isLoggedIn());
   }, []);
 
   const navLinks = [
     { name: "Beranda", href: "/" },
     { name: "Website Utama", href: "https://aiotchain.id" },
   ];
+
+  const handleLogout = () => {
+    logout();
+  };
 
   return (
     <nav className={`border-b border-border sticky top-0 ${isMenuOpen ? 'bg-background' : 'bg-background/80 backdrop-blur-md'} z-50`}>
@@ -36,6 +43,24 @@ export default function Navbar() {
               {link.name}
             </Link>
           ))}
+          {mounted && auth && (
+            <>
+              <Link href="/dashboard" className="hover:text-blue-600 transition flex items-center gap-2">
+                <LayoutDashboard className="w-4 h-4" /> Dashboard
+              </Link>
+              <button 
+                onClick={handleLogout}
+                className="flex items-center gap-2 px-4 py-2 bg-red-500/10 text-red-600 rounded-xl hover:bg-red-500 hover:text-white transition-all text-xs font-black uppercase tracking-widest"
+              >
+                <LogOut className="w-4 h-4" /> Logout
+              </button>
+            </>
+          )}
+          {mounted && !auth && (
+             <Link href="/login" className="px-6 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition text-xs font-black uppercase tracking-widest shadow-lg shadow-blue-500/20">
+               Login
+             </Link>
+          )}
         </div>
 
         {/* Mobile Hamburger Toggle */}
@@ -65,6 +90,16 @@ export default function Navbar() {
                   {link.name}
                 </Link>
               ))}
+              {mounted && auth && (
+                <>
+                  <Link href="/dashboard" className="text-lg font-medium text-foreground hover:text-blue-600 transition" onClick={() => setIsMenuOpen(false)}>
+                    Dashboard
+                  </Link>
+                  <button onClick={handleLogout} className="text-left text-lg font-medium text-red-600 hover:text-red-700 transition">
+                    Logout
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>

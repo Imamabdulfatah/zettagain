@@ -7,6 +7,7 @@ import (
 
 	// Pastikan path import ini sesuai dengan nama module di go.mod Anda
 	"github.com/imam/backend-blog-kuis/config"
+	"github.com/imam/backend-blog-kuis/controllers"
 	"github.com/imam/backend-blog-kuis/routes"
 	"github.com/joho/godotenv"
 )
@@ -24,6 +25,9 @@ func main() {
 	// 1. Inisialisasi Koneksi Database
 	config.ConnectDB()
 
+	// Inisialisasi Midtrans
+	controllers.InitMidtrans()
+
 	// Mengambil instance sql.DB dari GORM untuk bisa memanggil Close()
 	sqlDB, err := config.DB.DB()
 	if err != nil {
@@ -31,13 +35,23 @@ func main() {
 	}
 	defer sqlDB.Close()
 
-	fmt.Println("Server mencoba berjalan di port :8080...")
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	
+	addr := port
+	if port[0] != ':' {
+		addr = ":" + port
+	}
+
+	fmt.Println("[Monolith] Server mencoba berjalan di", addr)
 
 	// 2. Setup Router dari package routes
 	r := routes.SetupRouter()
 
 	// 4. Jalankan Server
-	err = r.Run(os.Getenv("PORT"))
+	err = r.Run(addr)
 	if err != nil {
 		log.Fatal("Gagal menjalankan server: ", err)
 	}

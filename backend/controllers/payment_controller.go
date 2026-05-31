@@ -13,17 +13,26 @@ import (
 	"github.com/midtrans/midtrans-go"
 	"github.com/midtrans/midtrans-go/coreapi"
 	"github.com/midtrans/midtrans-go/snap"
+	"strings"
 )
 
 var c coreapi.Client
 var s snap.Client
 
 func InitMidtrans() {
-	serverKey := os.Getenv("MIDTRANS_SERVER_KEY")
+	serverKey := strings.TrimSpace(os.Getenv("MIDTRANS_SERVER_KEY"))
+	isProd := os.Getenv("MIDTRANS_IS_PRODUCTION") == "true"
+	
 	env := midtrans.Sandbox
-	if os.Getenv("MIDTRANS_IS_PRODUCTION") == "true" {
+	if isProd {
 		env = midtrans.Production
 	}
+
+	fmt.Printf("[Midtrans] Initializing... Env: %s, Key Length: %d, Key Prefix: %s\n", 
+		func() string { if isProd { return "Production" }; return "Sandbox" }(),
+		len(serverKey),
+		func() string { if len(serverKey) > 10 { return serverKey[:10] }; return "too short" }(),
+	)
 
 	c.New(serverKey, env)
 	s.New(serverKey, env)
@@ -31,12 +40,9 @@ func InitMidtrans() {
 
 // CreateTransaction membuat transaksi baru di Midtrans
 func CreateTransaction(ctx *gin.Context) {
-	// Pastikan InitMidtrans dipanggil (bisa juga di main.go)
-	InitMidtrans()
-
 	var input struct {
 		Amount int64  `json:"amount" binding:"required"`
-		Plan   string `json:"plan"` // Pro Monthly, Pro Annual, etc.
+		Plan   string `json:"plan" binding:"required"` // pro_monthly, pro_annual, donation, etc.
 	}
 
 	if err := ctx.ShouldBindJSON(&input); err != nil {
@@ -45,13 +51,13 @@ func CreateTransaction(ctx *gin.Context) {
 	}
 
 	// Ambil user dari context (setelah middleware auth)
-	userID, exists := ctx.Get("userID")
+	userID, exists := ctx.Get("user_id")
 	if !exists {
 		ctx.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
 		return
 	}
 
-	// Konversi userID ke uint (asumsi userID di context float64 dari JWT)
+	// Konversi userID ke uint
 	uid := uint(userID.(float64))
 
 	var user models.User
@@ -61,7 +67,11 @@ func CreateTransaction(ctx *gin.Context) {
 	}
 
 	// Buat Order ID unik
-	orderID := fmt.Sprintf("ORDER-%d-%d", uid, time.Now().Unix())
+	prefix := "ORDER"
+	if input.Plan == "donation" {
+		prefix = "DONATE"
+	}
+	orderID := fmt.Sprintf("%s-%d-%d", prefix, uid, time.Now().Unix())
 
 	// Buat request snap
 	req := &snap.Request{
@@ -112,8 +122,6 @@ func CreateTransaction(ctx *gin.Context) {
 
 // HandleNotification menangani webhook dari Midtrans
 func HandleNotification(ctx *gin.Context) {
-	InitMidtrans()
-
 	var notificationPayload map[string]interface{}
 	if err := ctx.ShouldBindJSON(&notificationPayload); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid JSON"})
@@ -153,13 +161,14 @@ func HandleNotification(ctx *gin.Context) {
 	}
 
 	// Simpan perubahan status
-	config.DB.Save(&payment)
+	if err := config.DB.Save(&payment).Error; err != nil {
+		fmt.Printf("Failed to save payment status: %v\n", err)
+	}
 
-	// Jika sukses, update role user jadi 'pro' atau tambahkan masa aktif langganan (opsional)
-	if payment.Status == "success" {
-		// Update user role to 'pro'
+	// Jika sukses dan BUKAN donasi, update role user jadi 'pro'
+	if payment.Status == "success" && payment.PaymentType != "donation" {
 		if err := config.DB.Model(&models.User{}).Where("id = ?", payment.UserID).Update("role", "pro").Error; err != nil {
-			fmt.Printf("Failed to update user role: %v\n", err)
+			fmt.Printf("Failed to update user role to pro: %v\n", err)
 		}
 	}
 
