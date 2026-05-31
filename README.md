@@ -1,72 +1,86 @@
-# AIoT Chain: Integrated Platform for AI and IoT Applications
+# Zettagain
 
-AIoT Chain is a comprehensive web application designed to bridge the gap between Artificial Intelligence and Internet of Things. It features a robust frontend for user interaction and a scalable backend for data management and service orchestration.
+Platform pembelajaran dan komunitas berbasis web: LMS, blog, komunitas, game edukatif, pembayaran, dan pembuat CV — dengan arsitektur microservices dan frontend Next.js.
 
-## 🚀 Project Structure
+Repository: [github.com/Imamabdulfatah/zettagain](https://github.com/Imamabdulfatah/zettagain)
 
-The project is organized into two main components:
+## Struktur proyek
 
-- **[aiotchain](./aiotchain/)**: The frontend application built with Next.js.
-- **[backend](./backend/)**: The backend API server built with Go (Golang).
+| Direktori | Peran |
+|-----------|--------|
+| [`frontend/`](./frontend/) | Aplikasi utama (Next.js 15, React 19) |
+| [`resume/`](./resume/) | Aplikasi pembuat CV (Next.js) |
+| [`api-gateway/`](./api-gateway/) | Nginx reverse proxy ke layanan backend |
+| [`auth-service/`](./auth-service/) | Autentikasi (JWT, Google OAuth) |
+| [`lms-service/`](./lms-service/) | Learning paths, quiz, sertifikat |
+| [`blog-service/`](./blog-service/) | Blog & newsletter |
+| [`community-service/`](./community-service/) | Forum & portofolio komunitas |
+| [`game-service/`](./game-service/) | Game & skor |
+| [`payment-service/`](./payment-service/) | Pembayaran (Midtrans) |
+| [`resume-service/`](./resume-service/) | API data CV |
+| [`backend/`](./backend/) | Monolith legacy (masih dipakai gateway) |
+| [`python-ai/`](./python-ai/) | Layanan AI (visual portfolio) |
 
-## ✨ Key Features
+## Fitur utama
 
-- **Interactive 3D Visualizations**: Uses Three.js and React Three Fiber for immersive experiences.
-- **Advanced Content Editing**: Integrated Tiptap editor with custom extensions for rich media and code blocks.
-- **Authentication**: Secure login using JWT and Google OAuth 2.0.
-- **Progressive Web App (PWA)**: Optimized for mobile and desktop usage with offline capabilities.
-- **Payment Integration**: Support for Midtrans payment gateway.
-- **Dynamic Quiz & Blog**: Fully functional platforms for learning and sharing knowledge.
+- Jalur belajar, modul, quiz, dan sertifikat
+- Blog dengan editor Tiptap (rich text, kode, media)
+- Komunitas, komentar, dan portofolio
+- Game edukatif & papan skor
+- Login JWT & Google OAuth
+- Pembayaran Midtrans
+- PWA (frontend)
+- Visualisasi 3D (Three.js / React Three Fiber)
 
-## 🛠️ Tech Stack
+## Tech stack
 
-### Frontend (aiotchain)
-- **Framework**: Next.js 15
-- **Styling**: Tailwind CSS
-- **3D Engine**: Three.js, React Three Fiber
-- **State Management & UI**: React 19, Lucide React
-- **Editor**: Tiptap
+**Frontend:** Next.js 15, Tailwind CSS, Tiptap, Three.js  
+**Backend:** Go (Gin), PostgreSQL, Kafka (community & game)  
+**Infrastruktur:** Docker Compose, Nginx API gateway
 
-### Backend (backend)
-- **Language**: Go 1.24
-- **Framework**: Gin Gonic
-- **Database**: PostgreSQL (via pgx), GORM
-- **Authentication**: JWT (golang-jwt)
-- **API**: RESTful API
+## Menjalankan dengan Docker (disarankan)
 
-## 🚦 Getting Started
+1. Salin variabel lingkungan yang dibutuhkan (lihat `.env.example` di masing-masing service).
+2. Dari root repository:
 
-### Prerequisites
-- Node.js (v20 or later)
-- Go (v1.24 or later)
-- PostgreSQL
+```bash
+docker compose up -d --build
+```
 
-### Frontend Setup
-1. Navigate to the `aiotchain` directory:
-   ```bash
-   cd aiotchain
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Configure environment variables (copy `.env.example` to `.env.local`).
-4. Run the development server:
-   ```bash
-   npm run dev
-   ```
+- API Gateway: `http://localhost:8080`
+- Python AI: `http://localhost:8000`
+- PostgreSQL: database `quizdb` (user `quizuser`)
 
-### Backend Setup
-1. Navigate to the `backend` directory:
-   ```bash
-   cd backend
-   ```
-2. Configure environment variables (copy `.env.example` to `.env`).
-3. Run the application:
-   ```bash
-   go run main.go
-   ```
+## Pengembangan lokal
 
-## 📄 License
+### Frontend utama
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+```bash
+cd frontend
+npm install
+cp .env.example .env.local   # sesuaikan URL API
+npm run dev
+```
+
+Buka [http://localhost:3000](http://localhost:3000).
+
+### Service Go (contoh: auth)
+
+```bash
+cd auth-service
+cp .env.example .env
+go run main.go
+```
+
+Setiap microservice punya port sendiri; di produksi lalu lintas lewat `api-gateway` pada port `8080`.
+
+### Prasyarat
+
+- Node.js 20+
+- Go 1.24+
+- PostgreSQL 16+ (atau pakai container `db` dari Compose)
+- Docker & Docker Compose (opsional, untuk stack penuh)
+
+## Lisensi
+
+MIT — lihat [LICENSE](./LICENSE).
